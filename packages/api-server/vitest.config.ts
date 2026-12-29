@@ -3,9 +3,10 @@ import { defineConfig } from 'vitest/config'
 export default defineConfig({
     test: {
         environment: 'node',
+        globalSetup: './tests/global-setup.ts',
         env: {
             VITEST: 'true',
-            DATABASE_URL: 'file:./db/custom.db',
+            DATABASE_URL: 'file:./db/test.db',
         },
     },
 })
