@@ -33,5 +33,5 @@ COPY package.json ./
 WORKDIR /app/packages/api-server
 ENV PORT=3001 HOST=0.0.0.0 DATABASE_URL=file:/app/db/custom.db
 EXPOSE 3001
-# Apply migrations, then serve — /api/* + /mcp on one port.
-CMD ["sh", "-c", "npx prisma migrate deploy && node dist/server.mjs"]
+# Back up the database, apply migrations, then serve — /api/* + /mcp on one port.
+CMD ["scripts/start.sh"]
