@@ -18,7 +18,13 @@ npm workspaces monorepo (`apps/*`, `packages/*`).
 - Lint: `npm run lint:web`
 - Prod bundle: `npm run build:api` → `packages/api-server/dist/server.mjs`
 - DB: `npm run db:migrate|db:deploy --workspace=api-server`; `tsx packages/api-server/scripts/migrate-legacy.ts` for pre-monorepo `CrawlJob` rows
-- Docker: `docker compose up --build` (build context = repo root)
+- Docker: `docker compose up --build` (build context = repo root); `scripts/smoke-test.sh` builds, starts and calls both images
+- Install as CI does: `scripts/install.sh`
+
+## Release
+
+- A push to `main` runs CI; when it passes, CI moves the branch `live`, and Coolify deploys `live` (README, "Release"). Never commit to `live`.
+- `scripts/install.sh` and the steps after it must work with only the npm registry reachable: the Renovate fixer runs them that way. No downloads at build time (this is why the fonts come from the `geist` package).
 
 ## Conventions
 
@@ -35,4 +41,5 @@ npm workspaces monorepo (`apps/*`, `packages/*`).
 - Crawler default `queryPolicy: 'deny'` + empty key list preserves legacy keep-all-query behavior.
 - `CrawlJob` table still exists for `migrate-legacy.ts` — drop via follow-up migration once legacy data is migrated.
 - Docker: web's `API_URL` is a **build arg** (rewrites bake into standalone output). `prisma generate` writes into `node_modules` — runtime images must copy `node_modules` from the build stage.
-- `CrawlJob`-era dev data lives in `packages/api-server/db/custom.db` (untracked; recreated by migrations if deleted).
+- The dev database is `packages/api-server/db/custom.db` (untracked; create it with `npm run db:deploy --workspace=api-server`). Tests use their own `db/test.db`, rebuilt from the migrations by `tests/global-setup.ts`.
+- The API container backs up the database before it migrates (`packages/api-server/scripts/start.sh`).
