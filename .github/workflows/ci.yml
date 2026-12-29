@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# A newer push to the same pull request cancels the run it replaces. Runs on main get a group of their
+# own: they are never cancelled or dropped, because each one can release.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.run_id }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Lint · Typecheck · Test · Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: shellcheck scripts/*.sh packages/api-server/scripts/*.sh
+
+      - run: scripts/install.sh
+      - run: npm run lint:web
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build:api
+      - run: npm run build:web
+
+  docker:
+    name: Docker images
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v7
+      - run: scripts/smoke-test.sh
+
+  # Coolify deploys the branch `live`, so only a
+  # commit that passed the checks above goes live.
+  # No concurrency group: it keeps only the last queued run, which can be the older one.
+  release:
+    name: Release
+    needs: [check, docker]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - run: scripts/release.sh "$GITHUB_SHA"

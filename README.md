@@ -16,6 +16,8 @@ packages/shared-logic URL checker, crawler, sitemap, GSC, canonicalization, expo
 
 ```bash
 npm install
+npm run db:generate --workspace=api-server
+npm run db:deploy --workspace=api-server     # creates packages/api-server/db/custom.db
 
 # terminal 1 — API on :3001
 npm run dev:api
@@ -65,11 +67,27 @@ Web reads `API_URL` (default `http://localhost:3001`) for its `/api/*` rewrite �
 docker compose up --build
 ```
 
-Two services: `api` (runs `prisma migrate deploy`, then serves :3001 incl. `/mcp`, SQLite on the `db-data` volume) and `web` (:3000, rewrites to `api:3001`). Build contexts are the repo root.
+Two services: `api` (backs up the database, runs `prisma migrate deploy`, then serves :3001 incl. `/mcp`, SQLite on the `db-data` volume) and `web` (:3000, rewrites to `api:3001`). Build contexts are the repo root.
 
 ## Database
 
 Prisma migrations live in `packages/api-server/prisma/migrations` — apply with `npm run db:deploy --workspace=api-server` (production) or `db:migrate` (dev). `scripts/migrate-legacy.ts` converts pre-monorepo `CrawlJob` rows into discovery jobs + URL sets.
+
+**Backups.** Before every start the API container copies the database to `backups/` beside it (`/app/db/backups` on the `db-data` volume), and stops if it cannot. It keeps the newest 3 copies and the first one made by the running release, which is the database as the previous release left it. To restore: stop the app, replace `custom.db` with a copy, and delete `custom.db-wal` and `custom.db-shm`. The copies are on the same volume as the database, so they do not help when the server is lost.
+
+## Release
+
+Merge or push to `main`, nothing else:
+
+1. CI (`.github/workflows/ci.yml`) runs lint, typecheck, tests and builds, and starts both Docker images.
+2. When everything passes, its last job moves the branch `live` to that commit (`scripts/release.sh`).
+3. Coolify deploys `live`.
+
+If a check fails, `live` stays where it is and so does the running version. Nobody commits to `live` or force-pushes it.
+
+- **Did it go live?** `git ls-remote --heads origin main live` shows the same commit twice once CI has passed.
+- **Go back:** revert the commit on `main` and push. The database is not taken back; see Backups.
+- **Emergency, without waiting for CI:** `git push origin <commit>:live`, only with a commit that is already on `main`.
 
 ## Scripts
 
@@ -80,3 +98,5 @@ Prisma migrations live in `packages/api-server/prisma/migrations` — apply with
 | `npm run typecheck` | `tsc --noEmit` across workspaces |
 | `npm run build:api` | esbuild bundle → `dist/server.mjs` |
 | `npm run lint:web` | ESLint on the web app |
+| `scripts/install.sh` | Install as CI does: only the npm registry is needed |
+| `scripts/smoke-test.sh` | Build and start both images, and call them |
