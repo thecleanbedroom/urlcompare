@@ -1,6 +1,8 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "rangeStrategy: in an npm workspace Renovate finds the installed version only of packages in the workspace's own node_modules, not of the hoisted ones. For those it saw no update inside the range and skipped the check for vulnerabilities, for example for next (2026-12-30). bump takes the version from the range in package.json instead",
   "extends": ["local>thecleanbedroom/renovate-runner:preset", "helpers:pinGitHubActionDigests"],
+  "rangeStrategy": "bump",
   "packageRules": [
     {
       "description": "Majors, and minors below 1.0, merge by themselves too (2026-12-29): CI starts both Docker images, and the fixer checks each one for breaking changes first. Each merge deploys once CI on main has passed, so they wait 7 days for early fix releases and merge only on weekday mornings, when someone can roll back",
