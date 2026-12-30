@@ -8,7 +8,6 @@
     "Docker images"
   ],
   "sensitivePackages": [],
-  "automerge": false,
   "deployBacksUpAndMigrates": true,
   "steps": [
     { "name": "Run scripts/install.sh", "run": "scripts/install.sh" },
