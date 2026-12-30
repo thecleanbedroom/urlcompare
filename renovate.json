@@ -21,6 +21,11 @@
       "description": "Hold Prisma 7 (2026-12-30): Prisma 8 has no `prisma generate`, so the install fails, and moving means replacing @prisma/client and its adapter with @prisma/orm-* packages that for SQLite are Early Access only. Remove this rule when @prisma/orm-sqlite has a stable release",
       "matchPackageNames": ["prisma"],
       "allowedVersions": "<8"
+    },
+    {
+      "description": "Hold TypeScript 7 (2027-01-01): it no longer has the compiler API that typescript-eslint needs, so `npm run lint:web` crashes. The newest eslint-config-next (16.5.3) and typescript-eslint (8.79.0), and their canaries, allow only typescript <6.1.0. Remove this rule when both support TypeScript 7",
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<7"
     }
   ]
 }
