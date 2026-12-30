@@ -1,11 +1,11 @@
+import { fixupConfigRules } from "@eslint/compat";
 import nextConfig from "eslint-config-next";
 import nextCoreWebVitals from "eslint-config-next/core-web-vitals";
 import nextTypescript from "eslint-config-next/typescript";
 
 const eslintConfig = [
-  ...nextConfig,
-  ...nextCoreWebVitals,
-  ...nextTypescript,
+  // eslint-plugin-react still calls methods that ESLint 10 removed
+  ...fixupConfigRules([...nextConfig, ...nextCoreWebVitals, ...nextTypescript]),
   {
     rules: {
       // TypeScript rules

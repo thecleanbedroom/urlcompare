@@ -37,6 +37,7 @@ npm workspaces monorepo (`apps/*`, `packages/*`).
 
 ## Gotchas
 
+- The root and `apps/web` stay on TypeScript 6 until typescript-eslint supports 7 (the packages use 7). `fixupConfigRules` in `apps/web/eslint.config.mjs` can go once eslint-plugin-react supports ESLint 10.
 - `DomainCrawler` assigns `this.options` before normalizing the seed URL — keep that order.
 - Crawler default `queryPolicy: 'deny'` + empty key list preserves legacy keep-all-query behavior.
 - `CrawlJob` table still exists for `migrate-legacy.ts` — drop via follow-up migration once legacy data is migrated.
