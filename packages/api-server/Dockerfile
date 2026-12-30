@@ -1,7 +1,7 @@
 # api-server — Hono API + MCP mount + job runners.
 # Build context must be the REPO ROOT (workspace deps).
 
-FROM node:22-alpine AS deps
+FROM node:26.15.1-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS deps
 RUN apk add --no-cache openssl python3 make g++
 WORKDIR /app
 COPY package.json package-lock.json ./
@@ -21,7 +21,7 @@ COPY packages/api-server ./packages/api-server
 WORKDIR /app/packages/api-server
 RUN npx prisma generate && npm run bundle
 
-FROM node:22-alpine AS runtime
+FROM node:26.15.1-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS runtime
 RUN apk add --no-cache openssl
 WORKDIR /app
 ENV NODE_ENV=production
