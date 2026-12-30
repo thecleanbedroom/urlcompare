@@ -1,7 +1,7 @@
 # web — Next.js frontend (standalone output).
 # Build context must be the REPO ROOT (workspace deps).
 
-FROM node:22-alpine AS deps
+FROM node:26.15.1-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY apps/web/package.json ./apps/web/
@@ -22,7 +22,7 @@ COPY packages/shared-logic ./packages/shared-logic
 COPY apps/web ./apps/web
 RUN npm run build --workspace=web
 
-FROM node:22-alpine AS runtime
+FROM node:26.15.1-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS runtime
 WORKDIR /app
 ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0
 # Next standalone mirrors the workspace layout.
