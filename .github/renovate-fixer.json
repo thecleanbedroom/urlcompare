@@ -1,0 +1,21 @@
+{
+  "tools": {
+    "node": "26",
+    "npm": "11"
+  },
+  "ciChecks": [
+    "Lint · Typecheck · Test · Build",
+    "Docker images"
+  ],
+  "sensitivePackages": [],
+  "automerge": false,
+  "deployBacksUpAndMigrates": true,
+  "steps": [
+    { "name": "Run scripts/install.sh", "run": "scripts/install.sh" },
+    { "name": "Run npm run lint:web", "run": "npm run lint:web" },
+    { "name": "Run npm run typecheck", "run": "npm run typecheck" },
+    { "name": "Run npm test", "run": "npm test" },
+    { "name": "Run npm run build:api", "run": "npm run build:api" },
+    { "name": "Run npm run build:web", "run": "npm run build:web" }
+  ]
+}
