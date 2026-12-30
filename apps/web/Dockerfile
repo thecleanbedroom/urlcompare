@@ -2,6 +2,8 @@
 # Build context must be the REPO ROOT (workspace deps).
 
 FROM node:26.15.1-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS deps
+# npm ci runs node-gyp for the API's better-sqlite3, which is a workspace dependency here too
+RUN apk add --no-cache python3 make g++
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY apps/web/package.json ./apps/web/

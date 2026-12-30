@@ -16,6 +16,11 @@
       "description": "Keep the preset's Docker exemption for majors too: Docker Hub dates node:*-alpine by its last re-push, so a wait would keep resetting",
       "matchDatasources": ["docker"],
       "minimumReleaseAge": null
+    },
+    {
+      "description": "Hold Prisma 7 (2026-12-30): Prisma 8 has no `prisma generate`, so the install fails, and moving means replacing @prisma/client and its adapter with @prisma/orm-* packages that for SQLite are Early Access only. Remove this rule when @prisma/orm-sqlite has a stable release",
+      "matchPackageNames": ["prisma"],
+      "allowedVersions": "<8"
     }
   ]
 }
