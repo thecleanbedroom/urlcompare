@@ -1,22 +1,9 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "description": "rangeStrategy: in an npm workspace Renovate finds the installed version only of packages in the workspace's own node_modules, not of the hoisted ones. For those it saw no update inside the range and skipped the check for vulnerabilities, for example for next (2026-12-30). bump takes the version from the range in package.json instead",
-  "extends": ["local>thecleanbedroom/renovate-runner:preset", "helpers:pinGitHubActionDigests"],
+  "extends": ["local>thecleanbedroom/renovate-runner:preset-fixer", "helpers:pinGitHubActionDigests"],
   "rangeStrategy": "bump",
   "packageRules": [
-    {
-      "description": "Majors, and minors below 1.0, merge by themselves too (2026-12-29): CI starts both Docker images, and the fixer checks each one for breaking changes first. Each merge deploys once CI on main has passed, so they wait 7 days for early fix releases and merge only on weekday mornings, when someone can roll back",
-      "matchUpdateTypes": ["major", "minor"],
-      "matchIsBreaking": true,
-      "automerge": true,
-      "minimumReleaseAge": "7 days",
-      "schedule": ["after 9am and before 12pm every weekday"]
-    },
-    {
-      "description": "Keep the preset's Docker exemption for majors too: Docker Hub dates node:*-alpine by its last re-push, so a wait would keep resetting",
-      "matchDatasources": ["docker"],
-      "minimumReleaseAge": null
-    },
     {
       "description": "Hold Prisma 7 (2026-12-30): Prisma 8 has no `prisma generate`, so the install fails, and moving means replacing @prisma/client and its adapter with @prisma/orm-* packages that for SQLite are Early Access only. Remove this rule when @prisma/orm-sqlite has a stable release",
       "matchPackageNames": ["prisma"],
